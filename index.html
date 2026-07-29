@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>肚肚观察日记 🍓</title>
+    <meta name="description" content="私密记录饮食、肚肚反应和周期阶段的小日记。" />
+    <meta name="theme-color" content="#fff0f3" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="肚肚日记" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">🌷 给身体一点温柔观察</p>
+          <h1>肚肚观察日记 🍓</h1>
+          <p class="hero-copy">
+            记录每天吃了什么、肚肚有什么反应，以及当时处在周期的哪个阶段。日记会根据你自己的记录，整理出不同阶段需要留意或暂时避开的食物。
+          </p>
+        </div>
+        <div class="cycle-card" aria-label="当前周期概览">
+          <div class="cycle-ring">
+            <span id="cycleDay">--</span>
+            <small>周期第几天 🌙</small>
+          </div>
+          <div>
+            <strong id="cyclePhase">设置月经开始日</strong>
+            <p id="cycleHint">填写最近一次月经开始日期后，就能计算周期阶段。</p>
+          </div>
+          <p class="tiny-note">✨ 今天也在认真照顾自己</p>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel">
+          <h2>🌙 我的周期</h2>
+          <label>
+            最近一次月经开始日
+            <input id="periodStart" type="date" />
+          </label>
+          <div class="two-col">
+            <label>
+              平均周期天数
+              <input id="cycleLength" type="number" min="20" max="45" value="28" />
+            </label>
+            <label>
+              经期持续天数
+              <input id="periodLength" type="number" min="2" max="10" value="5" />
+            </label>
+          </div>
+          <button id="saveSettings" class="secondary">保存设置 ✨</button>
+        </aside>
+
+        <section class="panel entry-panel">
+          <h2>🍽️ 今天吃了什么</h2>
+          <form id="entryForm">
+            <div class="two-col">
+              <label>
+                日期 📅
+                <input id="entryDate" type="date" required />
+              </label>
+              <label>
+                餐次 🍴
+                <select id="mealType">
+                  <option value="Breakfast">早餐</option>
+                  <option value="Lunch">午餐</option>
+                  <option value="Dinner">晚餐</option>
+                  <option value="Snack">零食/加餐</option>
+                  <option value="Drink">饮品</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              食物或配料小线索 🔎
+              <input id="foods" type="text" placeholder="奶茶，洋葱，辣面，冰咖啡" required />
+            </label>
+
+            <div class="score-grid">
+              <label>
+                腹痛 🤕
+                <input id="pain" type="range" min="0" max="10" value="0" />
+                <output id="painOut">0</output>
+              </label>
+              <label>
+                胀气 🎈
+                <input id="bloating" type="range" min="0" max="10" value="0" />
+                <output id="bloatingOut">0</output>
+              </label>
+              <label>
+                便意急迫 🚨
+                <input id="urgency" type="range" min="0" max="10" value="0" />
+                <output id="urgencyOut">0</output>
+              </label>
+            </div>
+
+            <div class="two-col">
+              <label>
+                大便形态 📝
+                <select id="stool">
+                  <option value="">不记录</option>
+                  <option value="1">1 - 坚硬小块</option>
+                  <option value="2">2 - 块状香肠形</option>
+                  <option value="3">3 - 表面有裂纹</option>
+                  <option value="4">4 - 光滑柔软</option>
+                  <option value="5">5 - 柔软小块</option>
+                  <option value="6">6 - 糊状</option>
+                  <option value="7">7 - 水样</option>
+                </select>
+              </label>
+              <label>
+                经血情况 🌙
+                <select id="flow">
+                  <option value="">无出血</option>
+                  <option value="Spotting">点滴出血</option>
+                  <option value="Light">少量</option>
+                  <option value="Medium">中等</option>
+                  <option value="Heavy">较多</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              小备注 🧸
+              <textarea id="notes" rows="3" placeholder="进食时间、压力、睡眠、用药、嘴馋、当天任何不寻常的情况"></textarea>
+            </label>
+
+            <button type="submit">添加记录 🍓</button>
+          </form>
+        </section>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>💌 肚肚提醒清单</h2>
+          <button id="exportData" class="secondary">导出数据 📦</button>
+        </div>
+        <div id="insights" class="insight-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>🔖 最近的小观察</h2>
+          <button id="clearData" class="ghost">清空全部 🧹</button>
+        </div>
+        <div id="entries" class="entries"></div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

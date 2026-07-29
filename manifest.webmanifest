@@ -1,0 +1,21 @@
+{
+  "name": "肚肚观察日记",
+  "short_name": "肚肚日记",
+  "description": "私密记录饮食、肚肚反应和周期阶段的小日记。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffaf5",
+  "theme_color": "#fff0f3",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
