@@ -13,10 +13,40 @@ const el = (id) => document.getElementById(id);
 const phaseLabel = Object.fromEntries(phases.map((phase) => [phase.name, phase.label]));
 const mealLabels = {
   Breakfast: "早餐",
+  MorningTea: "上午茶",
   Lunch: "午餐",
+  AfternoonTea: "下午茶",
   Dinner: "晚餐",
   Snack: "零食/加餐",
+  LateSnack: "夜宵/零食",
   Drink: "饮品",
+};
+const tagLabels = {
+  dairy: "乳制品",
+  caffeine: "咖啡因",
+  spicy: "辛辣",
+  fried: "油炸/高油",
+  sugar: "高糖",
+  cold: "冰冷",
+  beans: "豆类",
+  gluten: "面食/麸质",
+  onionGarlic: "葱蒜洋葱",
+  alcohol: "酒精",
+};
+const reactionLabels = {
+  pain: "腹痛",
+  bloating: "胀气",
+  diarrhea: "腹泻",
+  constipation: "便秘",
+  reflux: "反酸",
+  nausea: "恶心",
+  fatigue: "疲惫",
+};
+const delayLabels = {
+  within30: "30 分钟内",
+  oneToThree: "1-3 小时",
+  halfDay: "半天内",
+  nextDay: "第二天",
 };
 const flowLabels = {
   Spotting: "点滴出血",
@@ -80,7 +110,8 @@ function cycleInfo(dateIso) {
 }
 
 function symptomScore(entry) {
-  return Number(entry.pain) + Number(entry.bloating) + Number(entry.urgency);
+  const reactionBoost = (entry.reactionTypes || []).length * 2;
+  return Number(entry.pain) + Number(entry.bloating) + Number(entry.urgency) + reactionBoost;
 }
 
 function normalizeFoods(value) {
@@ -98,6 +129,16 @@ function bindRanges() {
       output.value = input.value;
       output.textContent = input.value;
     });
+  });
+}
+
+function getCheckedValues(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((input) => input.value);
+}
+
+function clearCheckedValues(name) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
+    input.checked = false;
   });
 }
 
@@ -142,6 +183,7 @@ function showFeedback(message, type = "success", autoHide = true) {
 function renderCycleSummary() {
   const info = cycleInfo(isoToday());
   el("cycleDay").textContent = info.day || "--";
+  el("todayStamp").textContent = `今天 · ${isoToday()}`;
   el("cyclePhase").textContent = info.phase === "Unknown" ? "🌙 设置月经开始日" : phaseLabel[info.phase];
   el("cycleHint").textContent = info.day
     ? `今天是第 ${info.day} 天，按 ${state.settings.cycleLength} 天周期计算。✨`
@@ -156,27 +198,33 @@ function buildInsights() {
 
   state.entries.forEach((entry) => {
     const score = symptomScore(entry);
-    entry.foods.forEach((food) => {
+    const tags = entry.foodTags || [];
+    tags.forEach((tag) => {
       const phaseFoods = grouped[entry.phase] || {};
-      const record = phaseFoods[food] || { count: 0, score: 0, severe: 0 };
+      const record = phaseFoods[tag] || { count: 0, score: 0, severe: 0, reactions: 0, examples: new Set() };
       record.count += 1;
       record.score += score;
       if (score >= 16) record.severe += 1;
-      phaseFoods[food] = record;
+      if ((entry.reactionTypes || []).length || entry.reactionDelay) record.reactions += 1;
+      entry.foods.slice(0, 2).forEach((food) => record.examples.add(food));
+      phaseFoods[tag] = record;
       grouped[entry.phase] = phaseFoods;
     });
   });
 
   return phases.map((phase) => {
     const foods = Object.entries(grouped[phase.name])
-      .map(([food, record]) => ({
-        food,
+      .map(([tag, record]) => ({
+        tag,
+        label: tagLabels[tag] || tag,
         count: record.count,
         average: record.score / record.count,
         severe: record.severe,
+        reactions: record.reactions,
+        examples: [...record.examples].slice(0, 3),
       }))
-      .filter((item) => item.count >= 2 || item.average >= 14)
-      .sort((a, b) => b.average - a.average)
+      .filter((item) => item.count >= 2 || item.average >= 10 || item.reactions >= 1)
+      .sort((a, b) => b.average + b.reactions - (a.average + a.reactions))
       .slice(0, 5);
 
     return { ...phase, foods };
@@ -190,14 +238,16 @@ function renderInsights() {
       const foods = phase.foods.length
         ? phase.foods
             .map((item) => {
-              const label = item.average >= 16 ? "avoid" : "watch";
+              const label = item.average >= 14 || item.reactions >= 2 ? "avoid" : "watch";
+              const examples = item.examples.length ? `例：${item.examples.join("，")}` : "继续观察";
               return `<div class="food-chip ${item.average >= 16 ? "high" : ""}">
-                <span>${item.food}</span>
-                <span>${label === "avoid" ? "🚫 建议避开" : "👀 需要留意"} | 平均 ${item.average.toFixed(1)}</span>
+                <span>${item.label}</span>
+                <span>${label === "avoid" ? "🚫 建议避开" : "👀 需要留意"} | ${item.count} 次 | 平均 ${item.average.toFixed(1)}</span>
+                <small>${examples}</small>
               </div>`;
             })
             .join("")
-        : `<p>🌱 暂时还没有明显规律。这个阶段多记录几次后，清单会更有参考价值。</p>`;
+        : `<p>🌱 暂时还没有明显规律。记录时勾选“食物类型标签”，这个阶段的提醒会慢慢长出来。</p>`;
 
       return `<article class="phase">
         <h3>${phase.label}</h3>
@@ -221,9 +271,18 @@ function renderEntries() {
       const note = entry.notes ? ` 🧸 备注：${entry.notes}` : "";
       const stool = entry.stool ? ` 📝 大便形态 ${entry.stool}。` : "";
       const flow = entry.flow ? ` 🌙 经血：${flowLabels[entry.flow] || entry.flow}。` : "";
+      const tags = (entry.foodTags || []).map((tag) => tagLabels[tag] || tag);
+      const reactions = (entry.reactionTypes || []).map((reaction) => reactionLabels[reaction] || reaction);
+      const tagText = tags.length ? `<div class="entry-tags">🏷️ ${tags.join(" · ")}</div>` : "";
+      const reactionText =
+        reactions.length || entry.reactionDelay
+          ? `<div class="entry-reactions">🌧️ 反应：${reactions.join(" · ") || "未选择类型"}${entry.reactionDelay ? ` · ${delayLabels[entry.reactionDelay] || entry.reactionDelay}` : ""}</div>`
+          : "";
       return `<article class="entry">
         <div>
           <strong>📅 ${entry.date} | ${mealLabels[entry.mealType] || entry.mealType} | ${entry.foods.join("，")}</strong>
+          ${tagText}
+          ${reactionText}
           <div class="entry-meta">
             ${phaseLabel[entry.phase] || "❔ 未知阶段"}，第 ${entry.cycleDay || "--"} 天 | 🤕 腹痛 ${entry.pain}，🎈 胀气 ${entry.bloating}，🚨 便意急迫 ${entry.urgency}。${stool}${flow}${note}
           </div>
@@ -250,9 +309,12 @@ function addEntry(event) {
     date,
     mealType: el("mealType").value,
     foods: normalizeFoods(el("foods").value),
+    foodTags: getCheckedValues("foodTags"),
     pain: Number(el("pain").value),
     bloating: Number(el("bloating").value),
     urgency: Number(el("urgency").value),
+    reactionDelay: el("reactionDelay").value,
+    reactionTypes: getCheckedValues("reactionTypes"),
     stool: el("stool").value,
     flow: el("flow").value,
     notes: el("notes").value.trim(),
@@ -264,6 +326,8 @@ function addEntry(event) {
   const saved = saveState();
   event.target.reset();
   el("entryDate").value = isoToday();
+  clearCheckedValues("foodTags");
+  clearCheckedValues("reactionTypes");
   ["pain", "bloating", "urgency"].forEach((id) => {
     el(id).value = 0;
     el(`${id}Out`).textContent = "0";

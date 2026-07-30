@@ -30,6 +30,7 @@
             <small>周期第几天 🌙</small>
           </div>
           <div>
+            <span id="todayStamp" class="today-stamp">今天</span>
             <strong id="cyclePhase">设置月经开始日</strong>
             <p id="cycleHint">填写最近一次月经开始日期后，就能计算周期阶段。</p>
           </div>
@@ -69,9 +70,11 @@
                 餐次 🍴
                 <select id="mealType">
                   <option value="Breakfast">早餐</option>
+                  <option value="MorningTea">上午茶</option>
                   <option value="Lunch">午餐</option>
+                  <option value="AfternoonTea">下午茶</option>
                   <option value="Dinner">晚餐</option>
-                  <option value="Snack">零食/加餐</option>
+                  <option value="LateSnack">夜宵/零食</option>
                   <option value="Drink">饮品</option>
                 </select>
               </label>
@@ -81,6 +84,22 @@
               食物或配料小线索 🔎
               <input id="foods" type="text" placeholder="奶茶，洋葱，辣面，冰咖啡" required />
             </label>
+
+            <fieldset class="tag-field">
+              <legend>食物类型标签 🏷️</legend>
+              <div class="chip-grid">
+                <label><input type="checkbox" name="foodTags" value="dairy" />乳制品</label>
+                <label><input type="checkbox" name="foodTags" value="caffeine" />咖啡因</label>
+                <label><input type="checkbox" name="foodTags" value="spicy" />辛辣</label>
+                <label><input type="checkbox" name="foodTags" value="fried" />油炸/高油</label>
+                <label><input type="checkbox" name="foodTags" value="sugar" />高糖</label>
+                <label><input type="checkbox" name="foodTags" value="cold" />冰冷</label>
+                <label><input type="checkbox" name="foodTags" value="beans" />豆类</label>
+                <label><input type="checkbox" name="foodTags" value="gluten" />面食/麸质</label>
+                <label><input type="checkbox" name="foodTags" value="onionGarlic" />葱蒜洋葱</label>
+                <label><input type="checkbox" name="foodTags" value="alcohol" />酒精</label>
+              </div>
+            </fieldset>
 
             <div class="score-grid">
               <label>
@@ -98,6 +117,31 @@
                 <input id="urgency" type="range" min="0" max="10" value="0" />
                 <output id="urgencyOut">0</output>
               </label>
+            </div>
+
+            <div class="two-col">
+              <label>
+                反应出现时间 ⏱️
+                <select id="reactionDelay">
+                  <option value="">无明显反应</option>
+                  <option value="within30">30 分钟内</option>
+                  <option value="oneToThree">1-3 小时</option>
+                  <option value="halfDay">半天内</option>
+                  <option value="nextDay">第二天</option>
+                </select>
+              </label>
+              <fieldset class="tag-field compact">
+                <legend>不良反应类型 🌧️</legend>
+                <div class="chip-grid small">
+                  <label><input type="checkbox" name="reactionTypes" value="pain" />腹痛</label>
+                  <label><input type="checkbox" name="reactionTypes" value="bloating" />胀气</label>
+                  <label><input type="checkbox" name="reactionTypes" value="diarrhea" />腹泻</label>
+                  <label><input type="checkbox" name="reactionTypes" value="constipation" />便秘</label>
+                  <label><input type="checkbox" name="reactionTypes" value="reflux" />反酸</label>
+                  <label><input type="checkbox" name="reactionTypes" value="nausea" />恶心</label>
+                  <label><input type="checkbox" name="reactionTypes" value="fatigue" />疲惫</label>
+                </div>
+              </fieldset>
             </div>
 
             <div class="two-col">

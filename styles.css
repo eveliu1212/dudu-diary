@@ -184,6 +184,17 @@ h2 {
   line-height: 1.45;
 }
 
+.today-stamp {
+  display: inline-block;
+  margin-bottom: 7px;
+  border-radius: 999px;
+  background: #eff8f2;
+  color: #397861;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .tiny-note {
   display: inline-flex;
   margin: -4px 0 0;
@@ -213,6 +224,59 @@ label {
   color: #62505a;
   font-size: 0.92rem;
   font-weight: 700;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+.tag-field {
+  margin: 0 0 16px;
+  border: 1px dashed rgba(235, 143, 160, 0.36);
+  border-radius: 8px;
+  background: rgba(255, 250, 245, 0.66);
+  padding: 12px;
+}
+
+.tag-field.compact {
+  margin-bottom: 16px;
+}
+
+.tag-field legend {
+  color: #62505a;
+  padding: 0 6px;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chip-grid.small {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.chip-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid rgba(234, 215, 220, 0.95);
+  border-radius: 999px;
+  background: #fff;
+  color: #62505a;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.chip-grid input {
+  width: auto;
+  accent-color: var(--rose);
 }
 
 input,
@@ -348,9 +412,8 @@ button:hover {
 }
 
 .food-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: 8px;
   border-left: 4px solid var(--butter);
@@ -372,6 +435,13 @@ button:hover {
   white-space: nowrap;
 }
 
+.food-chip small {
+  grid-column: 1 / -1;
+  color: #8a7b82;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
 .entries {
   display: grid;
   gap: 12px;
@@ -390,6 +460,23 @@ button:hover {
 .entry strong {
   display: block;
   margin-bottom: 6px;
+}
+
+.entry-tags,
+.entry-reactions {
+  margin-bottom: 5px;
+  color: #6d5d65;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.entry-tags {
+  color: #397861;
+}
+
+.entry-reactions {
+  color: #a94f57;
 }
 
 .entry-meta {
@@ -420,6 +507,10 @@ button:hover {
     grid-template-columns: 1fr;
   }
 
+  .chip-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .hero {
     padding: 24px;
   }
@@ -443,5 +534,15 @@ button:hover {
 
   .entry {
     grid-template-columns: 1fr;
+  }
+
+  .chip-grid,
+  .chip-grid.small,
+  .food-chip {
+    grid-template-columns: 1fr;
+  }
+
+  .food-chip span:last-child {
+    white-space: normal;
   }
 }
