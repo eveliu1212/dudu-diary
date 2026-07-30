@@ -274,6 +274,28 @@ button:hover {
   transform: translateY(-1px);
 }
 
+.save-feedback {
+  min-height: 24px;
+  margin: 12px 0 0;
+  border-radius: 8px;
+  color: #397861;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.save-feedback.show {
+  border: 1px solid rgba(143, 199, 176, 0.42);
+  background: #f1faf5;
+  padding: 10px 12px;
+}
+
+.save-feedback.warning {
+  border-color: rgba(200, 117, 123, 0.4);
+  background: #fff0f3;
+  color: #a94f57;
+}
+
 .secondary {
   border: 1px solid rgba(143, 199, 176, 0.46);
   background: #f1faf5;

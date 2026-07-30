@@ -24,6 +24,7 @@ const flowLabels = {
   Medium: "中等",
   Heavy: "较多",
 };
+let feedbackTimer;
 
 function loadState() {
   const fallback = {
@@ -39,7 +40,13 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(storageKey, JSON.stringify(state));
+  try {
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(storageKey, serialized);
+    return localStorage.getItem(storageKey) === serialized;
+  } catch {
+    return false;
+  }
 }
 
 function isoToday() {
@@ -100,6 +107,36 @@ function hydrate() {
   el("periodLength").value = state.settings.periodLength;
   el("entryDate").value = isoToday();
   render();
+
+  if (!canUseStorage()) {
+    showFeedback("⚠️ 当前浏览器没有开放本地保存。记录这次能看到，但下次进入可能会消失。", "warning", false);
+  }
+}
+
+function canUseStorage() {
+  try {
+    const testKey = `${storageKey}-test`;
+    localStorage.setItem(testKey, "ok");
+    localStorage.removeItem(testKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showFeedback(message, type = "success", autoHide = true) {
+  const feedback = el("saveFeedback");
+  if (!feedback) return;
+  clearTimeout(feedbackTimer);
+  feedback.textContent = message;
+  feedback.className = `save-feedback show ${type === "warning" ? "warning" : ""}`;
+
+  if (autoHide) {
+    feedbackTimer = setTimeout(() => {
+      feedback.textContent = "";
+      feedback.className = "save-feedback";
+    }, 3600);
+  }
 }
 
 function renderCycleSummary() {
@@ -224,7 +261,7 @@ function addEntry(event) {
   };
 
   state.entries.push(entry);
-  saveState();
+  const saved = saveState();
   event.target.reset();
   el("entryDate").value = isoToday();
   ["pain", "bloating", "urgency"].forEach((id) => {
@@ -232,6 +269,13 @@ function addEntry(event) {
     el(`${id}Out`).textContent = "0";
   });
   render();
+  showFeedback(
+    saved
+      ? `✅ 已记录：${entry.foods.join("，")}。下次打开也会保存在这台设备里。`
+      : "⚠️ 已添加到当前页面，但没有成功保存到浏览器。请先导出数据，或换 Safari 普通模式再试。",
+    saved ? "success" : "warning",
+    saved,
+  );
 }
 
 function saveSettings() {
@@ -244,8 +288,9 @@ function saveSettings() {
     return { ...entry, cycleDay: info.day, phase: info.phase };
   });
 
-  saveState();
+  const saved = saveState();
   render();
+  showFeedback(saved ? "✅ 周期设置已保存。" : "⚠️ 周期设置没有成功保存，请检查浏览器存储权限。", saved ? "success" : "warning");
 }
 
 function exportData() {
@@ -262,16 +307,18 @@ function clearData() {
   if (!confirm("确定要清空所有记录和设置吗？")) return;
   state.settings = { periodStart: "", cycleLength: 28, periodLength: 5 };
   state.entries = [];
-  saveState();
+  const saved = saveState();
   hydrate();
+  showFeedback(saved ? "已清空全部记录。" : "当前页面已清空，但浏览器保存状态不稳定。", saved ? "success" : "warning");
 }
 
 document.addEventListener("click", (event) => {
   const id = event.target.dataset.delete;
   if (!id) return;
   state.entries = state.entries.filter((entry) => entry.id !== id);
-  saveState();
+  const saved = saveState();
   render();
+  showFeedback(saved ? "已删除这条记录。" : "已从当前页面删除，但浏览器保存状态不稳定。", saved ? "success" : "warning");
 });
 
 el("entryForm").addEventListener("submit", addEntry);
